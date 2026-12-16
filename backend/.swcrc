@@ -1,0 +1,49 @@
+{
+  "$schema": "https://swc.rs/schema.json",
+  "jsc": {
+    "parser": {
+      "syntax": "typescript",
+      "tsx": false,
+      "decorators": true,
+      "dynamicImport": true
+    },
+    "target": "es2022",
+    "transform": {
+      "legacyDecorator": true,
+      "decoratorMetadata": true,
+      "useDefineForClassFields": false
+    },
+    "baseUrl": "./src",
+    "paths": {
+      "@config": ["config/index.ts"],
+      "@config/*": ["config/*"],
+      "@controllers/*": ["controllers/*"],
+      "@database": ["database/index.ts"],
+      "@database/*": ["database/*"],
+      "@interfaces/*": ["interfaces/*"],
+      "@lib/*": ["lib/*"],
+      "@middlewares/*": ["middlewares/*"],
+      "@models/*": ["models/*"],
+      "@repositories/*": ["repositories/*"],
+      "@routes/*": ["routes/*"],
+      "@services/*": ["services/*"],
+      "@types/*": ["types/*"],
+      "@utils/*": ["utils/*"],
+      "@validators/*": ["validators/*"],
+      "@/*": ["*"]
+    },
+    "externalHelpers": true,
+    "keepClassNames": true
+  },
+  "module": {
+    "type": "commonjs"
+  },
+  "sourceMaps": true,
+  "minify": false,
+  "exclude": [
+    ".*\\.test\\.ts$",
+    ".*\\.spec\\.ts$",
+    ".*\\.d\\.ts$",
+    ".*\\.js$"
+  ]
+}

@@ -1,25 +1,33 @@
 {
-  "name": "jobtracker",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "applyhire",
+  "version": "2.0.0",
+  "private": true,
+  "description": "ApplyHire - Job application management platform",
   "scripts": {
-    "build": "npm install --prefix backend && npm install --prefix frontend && npm run build --prefix frontend",
-    "start": "npm run start --prefix backend",
-    "test": "npm run test --prefix backend"
+    "dev:frontend": "npm run dev --prefix frontend",
+    "dev:backend": "npm run dev --prefix backend",
+    "build:frontend": "npm run build --prefix frontend",
+    "build:backend": "npm run build --prefix backend",
+    "start:frontend": "npm run start --prefix frontend",
+    "start:backend": "npm run start --prefix backend",
+    "test:backend": "npm run test --prefix backend"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tkdenge/applyhire.git"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "applyhire",
+    "job-tracker",
+    "nextjs",
+    "express",
+    "mongodb",
+    "typescript"
+  ],
+  "author": "Thanyani Denge",
   "license": "ISC",
-  "type": "commonjs",
   "bugs": {
     "url": "https://github.com/tkdenge/applyhire/issues"
   },
-  "homepage": "https://github.com/tkdenge/applyhire#readme",
-  "devDependencies": {
-  }
+  "homepage": "https://github.com/tkdenge/applyhire#readme"
 }

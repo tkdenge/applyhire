@@ -1,2 +1,33 @@
-node_modules
+# Dependencies
+node_modules/
+
+# Environment variables
 .env
+.env.*
+!.env.example
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+.vercel/
+.swc/
+*.tsbuildinfo
+
+# Testing
+coverage/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# IDE and local tooling
+.vscode/
+.idea/
+.qodo/
+
+# Operating system
+.DS_Store
+Thumbs.db

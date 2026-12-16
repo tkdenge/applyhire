@@ -1,0 +1,16 @@
+{
+  "watch": ["src", ".env"],
+  "ext": "ts,json,mjml,html,env",
+  "ignore": [
+    "src/tests/**",
+    "src/**/*.test.ts",
+    "src/**/*.spec.ts",
+    "dist/**",
+    "node_modules/**",
+    "coverage/**",
+    "logs/**"
+  ],
+  "exec": "ts-node --transpile-only -r tsconfig-paths/register src/server.ts",
+  "delay": 500,
+  "verbose": false
+}
