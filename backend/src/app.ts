@@ -5,27 +5,42 @@ import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import morgan from 'morgan';
-import { rateLimit } from 'express-rate-limit';
 import swaggerUi from 'swagger-ui-express';
 import { Container } from 'typedi';
+import { rateLimit } from 'express-rate-limit';
 import { createServer, type Server as HttpServer } from 'node:http';
 import { Server as SocketIOServer } from 'socket.io';
 
 import { APP_NAME, NODE_ENV, PORT, API_PREFIX, FRONT_END_URL, LOG_FORMAT, IS_PRODUCTION, IS_TEST, SWAGGER_ENABLED, RATE_LIMIT_WINDOW_MS, RATE_LIMIT_MAX_REQUESTS } from '@config';
 import { connectDatabase, disconnectDatabase } from '@database';
 import { ErrorMiddleware } from '@middlewares/ErrorMiddleware';
+import { CSRFMiddleware } from '@middlewares/CSRFMiddleware';
 import { logger, stream } from '@utils/logger';
 import Utility from '@utils/index.utils';
 import type { Routes } from '@/types/routes.interface';
+import type { AppSocketServer, IClientToServerEvents, IServerToClientEvents, IInterServerEvents, ISocketData } from '@/types/socket.types';
 import { ResponseCode } from '@/types/enum/code-enum';
 import { generateOpenApiDocument } from '@lib/openapi';
+
 import { HEALTH_SERVICE_TOKEN } from '@interfaces/health/IHealthService.interface';
+import { EMAIL_SERVICE_TOKEN } from '@interfaces/email/IEmailService.interface';
+import { AUTH_SERVICE_TOKEN } from '@interfaces/auth/IAuthService.interface';
+import { SOCKET_SERVICE_TOKEN } from '@interfaces/socket/ISocketService.interface';
+
 import { HealthService } from '@services/health/health.service';
+import { EmailService } from '@services/email/email.service';
+import { AuthService } from '@services/auth/auth.service';
+import { SocketService } from '@services/socket/socket.service';
+
+import { AuthRepository } from '@repositories/auth/auth.repository';
+import { AccountSetupTokenRepository } from '@repositories/auth/accountSetupToken.repository';
+import { AuthSessionRepository } from '@repositories/auth/authSession.repository';
+import { PasswordResetRepository } from '@repositories/auth/passwordReset.repository';
 
 export class App {
   public readonly app: express.Application;
   public readonly server: HttpServer;
-  public readonly io: SocketIOServer;
+  public readonly io: AppSocketServer;
   public readonly env: string;
   public readonly port: number;
 
@@ -45,7 +60,7 @@ export class App {
     this.port = PORT;
     this.server = createServer(this.app);
 
-    this.io = new SocketIOServer(this.server, {
+    this.io = new SocketIOServer<IClientToServerEvents, IServerToClientEvents, IInterServerEvents, ISocketData>(this.server, {
       path: `${API_PREFIX}/socket.io`,
       cors: {
         origin: FRONT_END_URL,
@@ -113,6 +128,17 @@ export class App {
 
   private initializeInterfaces(): void {
     Container.set(HEALTH_SERVICE_TOKEN, new HealthService());
+    Container.set(EMAIL_SERVICE_TOKEN, new EmailService());
+    Container.set(SOCKET_SERVICE_TOKEN, new SocketService(this.io));
+
+    Container.set(AUTH_SERVICE_TOKEN, new AuthService(
+      Container.get(AuthRepository),
+      Container.get(AccountSetupTokenRepository),
+      Container.get(EMAIL_SERVICE_TOKEN),
+      Container.get(AuthSessionRepository),
+      Container.get(PasswordResetRepository),
+      Container.get(SOCKET_SERVICE_TOKEN),
+    ));
   }
 
   private initializeMiddlewares(): void {
@@ -128,9 +154,6 @@ export class App {
 
     this.app.use(helmet({ crossOriginEmbedderPolicy: false }));
     this.app.use(cors(this.corsOptions));
-    this.app.use(express.json({ limit: '1mb' }));
-    this.app.use(express.urlencoded({ extended: false, limit: '1mb' }));
-    this.app.use(cookieParser());
 
     this.app.use(
       API_PREFIX,
@@ -145,6 +168,12 @@ export class App {
         },
       }),
     );
+
+    this.app.use(API_PREFIX, CSRFMiddleware.protect);
+
+    this.app.use(express.json({ limit: '1mb' }));
+    this.app.use(express.urlencoded({ extended: false, limit: '1mb' }));
+    this.app.use(cookieParser());
   }
 
   private initializeRoutes(routes: Routes[]): void {
@@ -192,9 +221,7 @@ export class App {
   }
 
   private initializeSocket(): void {
-    this.io.use((_socket, next) => {
-      next(new Error('Socket authentication is not yet available'));
-    });
+    Container.get(SOCKET_SERVICE_TOKEN).initialize();
   }
 
   private initializeErrorHandling(): void {
